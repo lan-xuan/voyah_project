@@ -1,0 +1,6 @@
+spring:
+  profiles:
+    active: tpr-test
+
+server:
+  address: 127.0.0.1
