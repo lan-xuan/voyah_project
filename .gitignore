@@ -1,0 +1,22 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Java and Maven
+target/
+*.class
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Local IDE settings
+.idea/
+.vscode/
+*.iml
