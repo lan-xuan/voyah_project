@@ -2,6 +2,7 @@ package com.casegen.main.m01_sync.tpr.controller;
 
 import com.casegen.main.m01_sync.tpr.client.TprApiException;
 import com.casegen.main.m01_sync.tpr.dto.ReviewTaskDetail;
+import com.casegen.main.m01_sync.tpr.dto.ReviewTaskDetailPage;
 import com.casegen.main.m01_sync.tpr.dto.ReviewTaskPage;
 import com.casegen.main.m01_sync.tpr.dto.ReviewTaskQuery;
 import com.casegen.main.m01_sync.tpr.service.ReviewTaskService;
@@ -21,7 +22,7 @@ import java.util.Map;
 
 @RestController
 @Profile("tpr-test")
-@RequestMapping("/api/tpr/review-tasks")
+@RequestMapping("/api/tpr")
 public class ReviewTaskController {
     private final ReviewTaskService service;
 
@@ -29,18 +30,21 @@ public class ReviewTaskController {
         this.service = service;
     }
 
-    @GetMapping
+    @GetMapping("/review-tasks")
     public ReviewTaskPage queryReviewTasks(@RequestParam(name = "page", defaultValue = "1") int page,
                                            @RequestParam(name = "pageSize", required = false) Integer pageSize,
                                            @RequestParam Map<String, String> parameters) {
-        Map<String, String> filters = new HashMap<>(parameters);
-        filters.remove("page");
-        filters.remove("pageSize");
-        int size = pageSize == null ? ReviewTaskQuery.DEFAULT_PAGE_SIZE : pageSize;
-        return service.queryReviewTasks(new ReviewTaskQuery(page, size, filters));
+        return service.queryReviewTasks(toReviewTaskQuery(page, pageSize, parameters));
     }
 
-    @GetMapping("/{tprNo}")
+    @GetMapping("/review-tasks-detail")
+    public ReviewTaskDetailPage queryReviewTaskDetails(@RequestParam(name = "page", defaultValue = "1") int page,
+                                                       @RequestParam(name = "pageSize", required = false) Integer pageSize,
+                                                       @RequestParam Map<String, String> parameters) {
+        return service.queryReviewTaskDetails(toReviewTaskQuery(page, pageSize, parameters));
+    }
+
+    @GetMapping("/review-tasks/{tprNo}")
     public ReviewTaskDetail getReviewTask(@PathVariable("tprNo") String tprNo) {
         return service.getReviewTask(tprNo);
     }
@@ -61,6 +65,14 @@ public class ReviewTaskController {
             case UPSTREAM_ERROR -> HttpStatus.BAD_GATEWAY;
         };
         return error(status, exception.kind().name(), exception.getMessage());
+    }
+
+    private static ReviewTaskQuery toReviewTaskQuery(int page, Integer pageSize, Map<String, String> parameters) {
+        Map<String, String> filters = new HashMap<>(parameters);
+        filters.remove("page");
+        filters.remove("pageSize");
+        int size = pageSize == null ? ReviewTaskQuery.DEFAULT_PAGE_SIZE : pageSize;
+        return new ReviewTaskQuery(page, size, filters);
     }
 
     private static ResponseEntity<Map<String, Map<String, String>>> error(
