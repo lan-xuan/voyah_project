@@ -32,6 +32,7 @@ public class TprApiClient {
     private static final String DEFAULT_TASKS_URL =
             "https://hav4xarv6k.feishuapp.com/app/app_17k8rrc4e8b/openapi/review-tasks";
     private static final String DEFAULT_API_TOKEN = "rpRWXp6MVIYJ09kCeNhgLRjxs05LKHqj0lj6TUD03-4";
+    private static final int DEFAULT_TIMEOUT_SECONDS = 10;
     private static final Set<String> LOOPBACK_HOSTS = Set.of("localhost", "127.0.0.1", "[::1]");
 
     private final ObjectMapper json;
@@ -43,7 +44,7 @@ public class TprApiClient {
     public TprApiClient(ObjectMapper json,
                         @Value("${tpr.api.url:" + DEFAULT_TASKS_URL + "}") String endpoint,
                         @Value("${tpr.api.token:" + DEFAULT_API_TOKEN + "}") String token,
-                        @Value("${tpr.api.timeout-seconds:5}") int timeoutSeconds) {
+                        @Value("${tpr.api.timeout-seconds:" + DEFAULT_TIMEOUT_SECONDS + "}") int timeoutSeconds) {
         URI uri = URI.create(endpoint.strip());
         String host = uri.getHost();
         boolean secure = "https".equalsIgnoreCase(uri.getScheme());
