@@ -1,1 +1,7 @@
 # Add third-party dependencies here as needed.
+httpx
+anyio
+fastapi
+pydantic
+starlette
+uvicorn
