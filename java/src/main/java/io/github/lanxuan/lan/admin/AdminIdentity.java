@@ -49,7 +49,7 @@ public class AdminIdentity implements UserDetailsService, ApplicationRunner {
             return;
         }
         if (bootstrapPassword.isEmpty()) {
-            LOG.warn("Set lan.admin.bootstrap-password in config/application-admin.yml on first startup to create the admin account.");
+            LOG.warn("Set lan.admin.bootstrap-password in the active environment configuration on first startup to create the admin account.");
             return;
         }
         jdbc.sql("""

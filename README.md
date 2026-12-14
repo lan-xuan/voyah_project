@@ -11,6 +11,7 @@
 | `web/` | Vue 3 后台：登录、用户、角色、页面与菜单 |
 | `web/openapi.yaml` | 管理后台接口契约和类型生成源 |
 | `docs/setup.md` | 本地环境和开发说明 |
+| [门店管理平台需求规格](docs/store-management-requirements.md) | 汽车美容门店 MVP、权限、导入规则及 AI 实现验收 |
 
 ## 快速运行
 

@@ -93,9 +93,9 @@ function save() {
       <button type="submit" :disabled="busy">搜索</button>
     </form>
     <div class="table-scroll">
-      <table><thead><tr><th>账号</th><th>显示名称</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+      <table><thead><tr><th>ID</th><th>账号</th><th>显示名称</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
-          <tr v-for="user in rows.items" :key="user.id"><td class="identity-cell">{{ user.username }}</td>
+          <tr v-for="user in rows.items" :key="user.id"><td>{{ user.id }}</td><td class="identity-cell">{{ user.username }}</td>
             <td>{{ displayLabel(user.displayName) }}</td><td>{{ roles.filter((role) => user.roleIds.includes(role.id)).map((role) => displayLabel(role.name)).join('、') || '—' }}</td>
             <td><span class="badge" :class="user.enabled ? 'positive' : ''">{{ user.enabled ? '已启用' : '已停用' }}</span></td>
             <td><button class="text-button" type="button" :disabled="busy || !roles.length" @click="edit(user)">编辑</button></td>

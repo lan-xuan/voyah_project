@@ -1,16 +1,7 @@
-spring:
-  flyway:
-    locations: classpath:db/admin/{vendor}
-
 server:
   servlet:
     session:
-      timeout: 30m
-      tracking-modes: cookie
       cookie:
-        name: LAN_SESSION
-        http-only: true
-        same-site: lax
         secure: false
 
 lan:

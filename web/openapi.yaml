@@ -167,10 +167,337 @@ paths:
       responses:
         '204': { description: Empty folder or menu deleted }
         default: { $ref: '#/components/responses/Problem' }
+  /api/stores:
+    get:
+      operationId: listMyStores
+      responses:
+        '200': { description: Store memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/StoreMembership' } } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/admin/stores:
+    post:
+      operationId: openStore
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object, required: [name, ownerUserId], properties: { name: { type: string }, ownerUserId: { type: integer } } } }
+      responses:
+        '201': { description: Store opened, content: { application/json: { schema: { $ref: '#/components/schemas/StoreMembership' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/staff:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreStaff
+      responses:
+        '200': { description: Store roster, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/StoreStaff' } } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createStoreStaff
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object, required: [username, displayName, password], properties: { username: { type: string }, displayName: { type: string }, password: { type: string } } } }
+      responses:
+        '201': { description: Employee created, content: { application/json: { schema: { type: object, required: [id], properties: { id: { type: integer } } } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/staff/{id}:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    put:
+      operationId: setStoreStaffEnabled
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object, required: [enabled], properties: { enabled: { type: boolean } } } }
+      responses:
+        '204': { description: Membership updated }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/imports/templates/{template}:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+      - { name: template, in: path, required: true, schema: { $ref: '#/components/schemas/StoreTemplate' } }
+    get:
+      operationId: getStoreImportTemplate
+      responses:
+        '200': { description: Excel template, content: { application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/imports:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreImports
+      responses:
+        '200': { description: Recent batches, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/StoreImport' } } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: previewStoreImport
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, template]
+              properties:
+                file: { type: string, format: binary }
+                template: { $ref: '#/components/schemas/StoreTemplate' }
+      responses:
+        '200': { description: Preview with row validation, content: { application/json: { schema: { $ref: '#/components/schemas/StoreImport' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/reports/daily:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { in: query, name: day, required: true, schema: { type: string, format: date } }]
+    get:
+      operationId: getStoreDailyReport
+      responses:
+        '200': { description: Daily report, content: { application/json: { schema: { $ref: '#/components/schemas/StoreDailyReport' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/items:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreItems
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+        - { $ref: '#/components/parameters/StoreSearch' }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreItemPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createStoreItem
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreItemInput' } } }
+      responses:
+        '201': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreItem' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/items/{id}:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    put:
+      operationId: updateStoreItem
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreItemInput' } } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreItem' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/projects:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreProjects
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+        - { $ref: '#/components/parameters/StoreSearch' }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreProjectPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createStoreProject
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreProjectInput' } } }
+      responses:
+        '201': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreProject' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/projects/{id}:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    put:
+      operationId: updateStoreProject
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreProjectInput' } } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreProject' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/customers:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreCustomers
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+        - { $ref: '#/components/parameters/StoreSearch' }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreCustomerPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createStoreCustomer
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreCustomerInput' } } }
+      responses:
+        '201': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreCustomer' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/customers/{id}:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    put:
+      operationId: updateStoreCustomer
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreCustomerInput' } } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreCustomer' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/audit:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreAudit
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreAuditPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/inventory:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreStock
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+        - { name: itemId, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreStockPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/inventory/movements:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreMovements
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+        - { name: itemId, in: query, schema: { type: integer } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: until, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreMovementPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: recordStoreMovement
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreStockInput' } } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreMovement' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/sales:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }]
+    get:
+      operationId: listStoreSales
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+        - { name: actorId, in: query, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: until, in: query, schema: { type: string } }
+        - { name: code, in: query, schema: { type: string } }
+        - { name: customerType, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleSummaryPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createStoreSale
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleInput' } } }
+      responses:
+        '201': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleDetail' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/sales/{id}:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getStoreSale
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleDetail' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateStoreSale
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleInput' } } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleDetail' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/sales/{id}/confirm:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: confirmStoreSale
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleDetail' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/sales/{id}/reverse:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: reverseStoreSale
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreReversal' } } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreSaleDetail' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/sales/{id}/cancel:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: cancelStoreSale
+      responses:
+        '204': { description: Completed }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/customers/{id}/benefits:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: listStoreBenefits
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreBenefitPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: adjustStoreBenefits
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoreBenefitInput' } } }
+      responses:
+        '204': { description: Completed }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/customers/{id}/packages:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: listStorePackages
+      parameters:
+        - { $ref: '#/components/parameters/StorePage' }
+        - { $ref: '#/components/parameters/StoreSize' }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StorePackagePage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: issueStorePackage
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StorePackageInput' } } }
+      responses:
+        '201': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StorePackage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/imports/{id}:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getStoreImport
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreImport' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/stores/{storeId}/imports/{id}/confirm:
+    parameters: [{ $ref: '#/components/parameters/StoreId' }, { $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: confirmStoreImport
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/StoreImport' } } } }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     session: { type: apiKey, in: cookie, name: LAN_SESSION }
   parameters:
+    StoreId: { name: storeId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    StorePage: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    StoreSize: { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    StoreSearch: { name: search, in: query, schema: { type: string } }
     Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
   responses:
     Problem:
@@ -179,6 +506,350 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    StoreMembership:
+      type: object
+      required: [id, name, role]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        role: { type: string, enum: [OWNER, STAFF] }
+    StoreStaff:
+      type: object
+      required: [id, userId, username, displayName, role, enabled]
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        username: { type: string }
+        displayName: { type: string }
+        role: { type: string, enum: [OWNER, STAFF] }
+        enabled: { type: boolean }
+    StoreList:
+      type: object
+      required: [total, page, size]
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+    StoreTemplate: { type: string, enum: [ITEM, PROJECT, CUSTOMER, OPENING, HISTORY] }
+    StoreImport:
+      type: object
+      required: [id, template, state, rows, validRows, errors, recordedAt]
+      properties:
+        id: { type: integer }
+        template: { $ref: '#/components/schemas/StoreTemplate' }
+        state: { type: string, enum: [PREVIEW, CONFIRMED] }
+        rows: { type: integer }
+        validRows: { type: integer }
+        recordedAt: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [row, field, detail]
+            properties:
+              row: { type: integer }
+              field: { type: string }
+              detail: { type: string }
+    StoreItemInput:
+      type: object
+      required: [code, name, kind, unit, priceCents, enabled]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        kind: { type: string }
+        unit: { type: string }
+        priceCents: { type: integer }
+        enabled: { type: boolean }
+    StoreProjectInput:
+      type: object
+      required: [code, name, priceCents, commissionBps, enabled]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        priceCents: { type: integer }
+        memberPriceCents: { type: [integer, 'null'] }
+        commissionBps: { type: integer }
+        enabled: { type: boolean }
+    StoreCustomerInput:
+      type: object
+      required: [code, name, enabled]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        phone: { type: [string, 'null'] }
+        enabled: { type: boolean }
+    StoreItem:
+      allOf:
+        - { $ref: '#/components/schemas/StoreItemInput' }
+        - type: object
+          required: [id, storeId]
+          properties:
+            id: { type: integer }
+            storeId: { type: integer }
+    StoreProject:
+      allOf:
+        - { $ref: '#/components/schemas/StoreProjectInput' }
+        - type: object
+          required: [id, storeId]
+          properties:
+            id: { type: integer }
+            storeId: { type: integer }
+    StoreCustomer:
+      allOf:
+        - { $ref: '#/components/schemas/StoreCustomerInput' }
+        - type: object
+          required: [id, walletCents, points]
+          properties:
+            id: { type: integer }
+            walletCents: { type: [integer, 'null'] }
+            points: { type: [integer, 'null'] }
+    StoreAudit:
+      type: object
+      required: [id, storeId, actorId, action, target, reason, recordedAt]
+      properties:
+        id: { type: integer }
+        storeId: { type: integer }
+        actorId: { type: integer }
+        action: { type: string }
+        target: { type: string }
+        reason: { type: [string, 'null'] }
+        recordedAt: { type: string }
+    StoreStock:
+      type: object
+      required: [id, storeId, itemId, quantity]
+      properties:
+        id: { type: integer }
+        storeId: { type: integer }
+        itemId: { type: integer }
+        quantity: { type: number }
+    StoreStockInput:
+      type: object
+      required: [itemId, action, quantity, reason, requestId]
+      properties:
+        itemId: { type: integer }
+        action: { type: string }
+        quantity: { type: number }
+        reason: { type: string }
+        requestId: { type: string }
+    StoreMovement:
+      type: object
+      required: [id, storeId, itemId, actorId, action, priorQuantity, delta, afterQuantity, source, sourceRef, reason, recordedAt]
+      properties:
+        id: { type: integer }
+        storeId: { type: integer }
+        itemId: { type: integer }
+        actorId: { type: integer }
+        action: { type: string }
+        priorQuantity: { type: number }
+        delta: { type: number }
+        afterQuantity: { type: number }
+        source: { type: string }
+        sourceRef: { type: [string, 'null'] }
+        reason: { type: string }
+        recordedAt: { type: string }
+    StoreBenefitInput:
+      type: object
+      required: [kind, delta, reason]
+      properties:
+        kind: { type: string }
+        delta: { type: integer }
+        reason: { type: string }
+    StoreBenefit:
+      type: object
+      required: [id, customerId, actorId, kind, delta, saleId, reason, recordedAt]
+      properties:
+        id: { type: integer }
+        customerId: { type: integer }
+        actorId: { type: integer }
+        kind: { type: string }
+        delta: { type: integer }
+        saleId: { type: [integer, 'null'] }
+        reason: { type: string }
+        recordedAt: { type: string }
+    StorePackageInput:
+      type: object
+      required: [projectId, uses, reason]
+      properties:
+        projectId: { type: integer }
+        uses: { type: integer }
+        reason: { type: string }
+    StorePackage:
+      type: object
+      required: [id, projectId, customerId, purchasedUses, remainingUses, recordedAt]
+      properties:
+        id: { type: integer }
+        projectId: { type: integer }
+        customerId: { type: integer }
+        purchasedUses: { type: integer }
+        remainingUses: { type: integer }
+        recordedAt: { type: string }
+    StoreSaleSummary:
+      type: object
+      required: [id, code, customerId, customerName, operatorName, status, source, occurredAt, totalCents, commissionCents]
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        customerId: { type: [integer, 'null'] }
+        customerName: { type: [string, 'null'] }
+        operatorName: { type: string }
+        status: { type: string }
+        source: { type: string }
+        occurredAt: { type: string }
+        totalCents: { type: integer }
+        commissionCents: { type: integer }
+    StoreSale:
+      type: object
+      required: [id, code, customerId, plate, status, source, actorId, occurredAt, recordedAt, reversedAt, payment, note, reversalReason, discountCents, totalCents, commissionCents]
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        customerId: { type: [integer, 'null'] }
+        plate: { type: [string, 'null'] }
+        status: { type: string }
+        source: { type: string }
+        actorId: { type: integer }
+        occurredAt: { type: string }
+        recordedAt: { type: string }
+        reversedAt: { type: [string, 'null'] }
+        payment: { type: string }
+        note: { type: [string, 'null'] }
+        reversalReason: { type: [string, 'null'] }
+        discountCents: { type: integer }
+        totalCents: { type: integer }
+        commissionCents: { type: integer }
+    StoreLineInput:
+      type: object
+      required: [kind, referenceId, quantity]
+      properties:
+        kind: { type: string }
+        referenceId: { type: integer }
+        quantity: { type: number }
+        packageId: { type: [integer, 'null'] }
+    StoreSaleInput:
+      type: object
+      required: [occurredAt, payment, discountCents, lines]
+      properties:
+        customerId: { type: [integer, 'null'] }
+        plate: { type: [string, 'null'] }
+        occurredAt: { type: string }
+        payment: { type: string }
+        note: { type: [string, 'null'] }
+        discountCents: { type: integer }
+        lines: { type: array, items: { $ref: '#/components/schemas/StoreLineInput' } }
+    StoreSaleLine:
+      allOf:
+        - { $ref: '#/components/schemas/StoreLineInput' }
+        - type: object
+          required: [id, name, unit, priceCents, amountCents, commissionCents]
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            unit: { type: string }
+            priceCents: { type: integer }
+            amountCents: { type: integer }
+            commissionCents: { type: integer }
+    StoreSaleDetail:
+      type: object
+      required: [sale, lines]
+      properties:
+        sale: { $ref: '#/components/schemas/StoreSale' }
+        lines: { type: array, items: { $ref: '#/components/schemas/StoreSaleLine' } }
+    StoreReturn:
+      type: object
+      required: [itemId, quantity]
+      properties:
+        itemId: { type: integer }
+        quantity: { type: number }
+    StoreReversal:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string }
+        returns: { type: array, items: { $ref: '#/components/schemas/StoreReturn' } }
+    StoreReport:
+      type: object
+      required: [orders, revenueCents, reversedCents, commissionCents]
+      properties:
+        orders: { type: integer }
+        revenueCents: { type: integer }
+        reversedCents: { type: integer }
+        commissionCents: { type: integer }
+    StoreCommission:
+      type: object
+      required: [userId, name, commissionCents]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        commissionCents: { type: integer }
+    StoreDailyReport:
+      type: object
+      required: [summary, commissions]
+      properties:
+        summary: { $ref: '#/components/schemas/StoreReport' }
+        commissions: { type: array, items: { $ref: '#/components/schemas/StoreCommission' } }
+    StoreItemPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreItem' } }
+    StoreProjectPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreProject' } }
+    StoreCustomerPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreCustomer' } }
+    StoreAuditPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreAudit' } }
+    StoreStockPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreStock' } }
+    StoreMovementPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreMovement' } }
+    StoreBenefitPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreBenefit' } }
+    StorePackagePage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StorePackage' } }
+    StoreSaleSummaryPage:
+      allOf:
+        - { $ref: '#/components/schemas/StoreList' }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/StoreSaleSummary' } }
     Problem:
       type: object
       properties:

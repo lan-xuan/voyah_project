@@ -27,13 +27,16 @@ mvn -f .\java\pom.xml package
 
 ## 管理后台本地启动
 
-使用 JDK 17、Maven 和 Node.js。前端使用 Vite 6，已验证可在 Node.js 20.10.0 上运行，也支持 22.12.0 或更高版本。管理后台有独立的 `admin` Profile，不依赖 TPR。
+使用 JDK 17、Maven 和 Node.js。前端使用 Vite 6，已验证可在 Node.js 20.10.0 上运行，也支持 22.12.0 或更高版本。`dev` 和 `main` 都会启用内部的 `admin` Profile，不依赖 TPR。
 
-配置写在仓库根目录下的 `config/application-admin.yml`，不需要设置启动环境变量。没有该文件时，复制 `config/application-admin.example.yml` 后修改；本地配置文件已被 Git 忽略，不要提交密码。使用 MySQL 时先按下文填写连接参数。
+后端以 `java/src/main/resources/application.yml` 为入口，存放公共配置并默认使用 `dev`，不读取 `config/` 下的配置。
+
+- `java/src/main/resources/application-dev.yml`：开发环境的数据库和会话配置。该文件被 Git 忽略；第一次使用可复制同目录的 `application-dev.example.yml`，再填写本机数据库参数。
+- `java/src/main/resources/application-main.yml`：正式环境配置预留，默认要求 HTTPS 会话。数据库参数目前留空；正式使用前配置独立数据库、账号和密钥，并显式启用 `main`。不要同时启用 `dev` 和 `main`。
 
 首次使用某个数据库时，在本地 YAML 中填写 `lan.admin.bootstrap-password` 来创建后台账号 `admin`。密码至少 12 字符且不超过 72 个 UTF-8 字节，没有默认密码。账号创建后可清空此项，重启不会覆盖已有密码。
 
-在仓库根目录启动 Java。不指定 Profile 时默认启动 `admin`，Spring Boot 会读取外部 YAML：
+在仓库根目录启动 Java。不指定 Profile 时使用 `dev`。修改开发配置后重启 Java 即可，不需要重新打包或设置环境变量：
 
 ```powershell
 mvn -f .\java\pom.xml package
@@ -72,7 +75,7 @@ npm run dev
    GRANT ALL PRIVILEGES ON `lan_admin`.* TO 'lan_app'@'127.0.0.1';
    ```
 
-3. 在 `config/application-admin.yml` 中填写连接参数，然后按上面的 `admin` Profile 步骤启动后端。若 MySQL 使用不同端口、账号或库名，修改对应值。
+3. 在 `java/src/main/resources/application-dev.yml` 中填写连接参数，然后按上面的步骤启动后端。若 MySQL 使用不同端口、账号或库名，修改对应值。
 
    ```yaml
    lan:
@@ -85,4 +88,13 @@ npm run dev
 
 填入 MySQL 应用账号密码；新库的 `bootstrap-password` 是后台 `admin` 的初始登录密码，两者不是同一个配置。Java 首次连接 MySQL 时，Flyway 自动执行建表迁移并登记历史。**只手动执行建库脚本，不手动执行建表迁移。** 切换数据库不会复制旧数据，Vue 启动方式不变。
 
-已有 MySQL 数据库可以继续使用原库名和账号：保留连接 URL 和账号，只将本地 YAML 的顶层配置键改为 `lan`。只有新实例才需要创建 `lan_admin`，改名不会迁移现有数据库。已有 H2 数据也不会自动迁移；若要继续使用旧数据，在本地 YAML 中将 `lan.admin.database-url` 指向原文件。
+## 门店业务首次开通
+
+1. 备份现有库并重新构建、启动后端。已有 Flyway 历史的库会自动运行门店 `V2` 迁移；若是此前手工建表且没有历史表，应先核验库结构与 `V1` 一致，再按 Flyway 基线方式处理，不要重跑 `V1` 或删除现有表。
+2. 用平台管理员登录，在「用户管理」创建老板的普通账号并记下列表中的账号 ID。进入「门店工作台 → 开通门店」填写门店名称与老板账号 ID。
+3. 用老板账号登录，在「门店工作台」进入对应门店，开通员工并录入项目、会员、物料和期初库存；也可下载 Excel 模板，上传预览后再确认。
+4. 用员工账号登录后，可登记客户、手工开单，查看本人经办的消费。储值、积分、套餐开通、库存调整、Excel 导入和日报由老板操作。
+
+实现分层及验收口径见 [门店需求规格](store-management-requirements.md)。外部平台、设备与实际支付渠道当前未接入。
+
+已有 MySQL 数据库可以继续使用原来的连接 URL 和账号。只有新实例才需要创建 `lan_admin`，配置改名不会迁移现有数据库。已有 H2 数据也不会自动迁移；若要继续使用旧数据，在 `application-dev.yml` 中将 `lan.admin.database-url` 指向原文件。

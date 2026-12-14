@@ -1,0 +1,17 @@
+.store-area { display: grid; gap: 1rem; }
+.store-area h1, .store-area h2, .store-area h3 { margin-block: 0 .65rem; }
+.store-tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.store-tabs a { display: inline-block; padding: .45rem .65rem; border: 1px solid #d4dae2; border-radius: .4rem; }
+.store-tabs a.router-link-exact-active { background: #e7efff; color: #1b4590; }
+.store-panel { min-width: 0; padding: 1rem; border: 1px solid #d4dae2; border-radius: .55rem; background: #fff; }
+.store-form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.store-form h2, .store-form h3, .store-form p { flex: 1 0 100%; }
+.store-form label { display: grid; gap: .3rem; font-size: .9rem; }
+.store-form :is(input, select) { min-width: 6rem; max-width: 100%; }
+.store-scroll { overflow: auto; }
+.store-scroll table { min-width: 34rem; }
+.store-scroll td { white-space: normal; }
+.store-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-block: .55rem; }
+.store-actions button { width: auto; }
+.store-form .store-lines { display: grid; gap: .65rem; flex: 1 0 100%; margin: 0; min-inline-size: 0; }
+.store-form .store-lines > div { display: flex; align-items: end; gap: .55rem; flex-wrap: wrap; }

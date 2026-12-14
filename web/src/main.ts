@@ -21,6 +21,7 @@ const router = createRouter({
         { path: pages.users.to, component: () => import('./views/UsersView.vue'), meta: { page: 'users' } },
         { path: pages.roles.to, component: () => import('./views/RolesView.vue'), meta: { page: 'roles' } },
         { path: pages.menus.to, component: () => import('./views/MenusView.vue'), meta: { page: 'menus' } },
+        { path: 'store/:storeId?/:section?', name: 'store', component: () => import('./views/store/StoreWorkspace.vue'), meta: { title: '门店工作台' } },
         { path: ':pathMatch(.*)*', redirect: { name: 'home' } },
       ],
     },

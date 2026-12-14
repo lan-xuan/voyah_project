@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.lanxuan.lan.store.dao.StaffDao">
+  <select id="memberships" resultType="io.github.lanxuan.lan.store.dto.StoreDto$StoreView">
+    SELECT store.id, store.name, membership.role
+    FROM shop_store_user membership JOIN shop_store store ON store.id = membership.store_id
+    WHERE membership.user_id = #{userId} AND membership.enabled = TRUE AND store.enabled = TRUE
+    ORDER BY store.id
+  </select>
+  <select id="roster" resultType="io.github.lanxuan.lan.store.dto.StoreDto$StaffView">
+    SELECT membership.id, account.id AS userId, account.username, account.display_name AS displayName,
+           membership.role, CASE WHEN account.enabled THEN membership.enabled ELSE FALSE END AS enabled
+    FROM shop_store_user membership JOIN admin_user account ON account.id = membership.user_id
+    WHERE membership.store_id = #{storeId}
+    ORDER BY membership.id
+  </select>
+</mapper>

@@ -23,6 +23,7 @@ dist/
 .env.*
 !.env.example
 /config/application-admin.yml
+/java/src/main/resources/application-dev.yml
 
 # Local IDE settings
 .idea/

@@ -1,6 +1,36 @@
 spring:
   profiles:
-    default: admin
+    default: dev
+    group:
+      dev: [admin]
+      main: [admin]
 
 server:
   address: 127.0.0.1
+
+---
+spring:
+  config:
+    activate:
+      on-profile: admin
+  flyway:
+    locations: classpath:db/admin/{vendor}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+server:
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: LAN_SESSION
+        http-only: true
+        same-site: lax

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.lanxuan.lan.store.dao.SaleDao">
+  <sql id="searchFilters">
+    WHERE sale.store_id = #{filter.storeId}
+    <if test="filter.actorId != null">AND sale.actor_id = #{filter.actorId}</if>
+    <if test="filter.from != null">AND sale.occurred_at &gt;= #{filter.from}</if>
+    <if test="filter.until != null">AND sale.occurred_at &lt; #{filter.until}</if>
+    <if test="filter.code != null">AND sale.code = #{filter.code}</if>
+    <if test="filter.customerType == 'MEMBER'">AND sale.customer_id IS NOT NULL</if>
+    <if test="filter.customerType == 'GUEST'">AND sale.customer_id IS NULL</if>
+  </sql>
+  <select id="search" resultType="io.github.lanxuan.lan.store.dto.StoreDto$SaleSummary">
+    SELECT sale.id, sale.code, sale.customer_id, customer.name AS customerName, account.display_name AS operatorName,
+           sale.status, sale.source, sale.occurred_at, sale.total_cents, sale.commission_cents
+    FROM shop_sale sale
+    LEFT JOIN shop_customer customer ON customer.id = sale.customer_id AND customer.store_id = sale.store_id
+    JOIN admin_user account ON account.id = sale.actor_id
+    <include refid="searchFilters"/>
+    ORDER BY sale.occurred_at DESC, sale.id DESC LIMIT #{filter.size} OFFSET #{filter.offset}
+  </select>
+  <select id="countSearch" resultType="long">
+    SELECT COUNT(*) FROM shop_sale sale <include refid="searchFilters"/>
+  </select>
+  <sql id="events">
+    SELECT actor_id, 1 AS orders, total_cents AS revenue, 0 AS reversed, commission_cents AS commission
+    FROM shop_sale
+    WHERE store_id = #{storeId} AND occurred_at &gt;= #{start} AND occurred_at &lt; #{end}
+          AND status IN ('CONFIRMED', 'REVERSED')
+    UNION ALL
+    SELECT actor_id, 0 AS orders, 0 AS revenue, total_cents AS reversed, -commission_cents AS commission
+    FROM shop_sale
+    WHERE store_id = #{storeId} AND reversed_at &gt;= #{reversalStart} AND reversed_at &lt; #{reversalEnd}
+  </sql>
+  <select id="report" resultType="io.github.lanxuan.lan.store.dto.StoreDto$Report">
+    SELECT COALESCE(SUM(events.orders), 0) AS orders, COALESCE(SUM(events.revenue), 0) AS revenueCents,
+           COALESCE(SUM(events.reversed), 0) AS reversedCents, COALESCE(SUM(events.commission), 0) AS commissionCents
+    FROM (<include refid="events"/>) events
+  </select>
+  <select id="commissions" resultType="io.github.lanxuan.lan.store.dto.StoreDto$Commission">
+    SELECT account.id AS userId, account.display_name AS name, SUM(events.commission) AS commissionCents
+    FROM (<include refid="events"/>) events JOIN admin_user account ON account.id = events.actor_id
+    GROUP BY account.id, account.display_name ORDER BY account.id
+  </select>
+</mapper>

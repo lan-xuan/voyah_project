@@ -57,7 +57,7 @@ class AdminSecurity {
     SecurityFilterChain adminFilterChain(HttpSecurity http, AdminIdentity identity, PasswordEncoder encoder) throws Exception {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(identity);
         provider.setPasswordEncoder(encoder);
-        return http.securityMatcher("/api/auth/**", "/api/admin/**")
+        return http.securityMatcher("/api/auth/**", "/api/admin/**", "/api/stores", "/api/stores/**")
                 .authenticationProvider(provider)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .addFilterBefore(new OncePerRequestFilter() {

@@ -9,7 +9,7 @@ const router = useRouter()
 const route = useRoute()
 const session = useSession()
 const navigation = computed(() => sections(session.account?.menus ?? []))
-const title = computed(() => route.meta.page ? pages[route.meta.page as PageKey].label : '首页')
+const title = computed(() => route.meta.page ? pages[route.meta.page as PageKey].label : route.meta.title || '首页')
 const busy = ref(false)
 const error = ref('')
 
@@ -35,6 +35,7 @@ async function logout() {
       <nav aria-label="后台导航">
         <p class="nav-caption">工作区</p>
         <RouterLink to="/" class="nav-link"><span aria-hidden="true">⌂</span> 首页</RouterLink>
+        <RouterLink to="/store" class="nav-link"><span aria-hidden="true">◈</span> 门店工作台</RouterLink>
         <template v-for="entry in navigation" :key="entry.id">
           <RouterLink v-if="entry.pageKey" class="nav-link" :to="pages[entry.pageKey].to">
             <span aria-hidden="true">{{ pages[entry.pageKey].icon }}</span> {{ displayLabel(entry.label) }}
