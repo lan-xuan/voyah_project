@@ -1,0 +1,290 @@
+openapi: 3.1.0
+info:
+  title: LAN Admin API
+  version: 0.1.0
+  description: Use the same origin and send the header/token from GET /api/auth/csrf with each state-changing request.
+security:
+  - session: []
+paths:
+  /api/auth/csrf:
+    get:
+      operationId: getCsrf
+      security: []
+      responses:
+        '200':
+          description: CSRF header and token for this session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Csrf' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/auth/login:
+    post:
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '204': { description: Signed in; session cookie issued }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204': { description: Session invalidated }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/auth/me:
+    get:
+      operationId: getAccount
+      responses:
+        '200':
+          description: Signed-in account and its visible navigation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/admin/users:
+    get:
+      operationId: listUsers
+      parameters:
+        - { name: query, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: User page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPage' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewUser' }
+      responses:
+        '204': { description: User created }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/admin/users/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    put:
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserEdit' }
+      responses:
+        '204': { description: User updated }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/admin/roles:
+    get:
+      operationId: listRoles
+      responses:
+        '200':
+          description: Roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Role' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewRole' }
+      responses:
+        '204': { description: Role created }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/admin/roles/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    put:
+      operationId: updateRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RoleEdit' }
+      responses:
+        '204': { description: Role updated }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deleteRole
+      responses:
+        '204': { description: Unassigned custom role deleted }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/admin/menus:
+    get:
+      operationId: listMenus
+      responses:
+        '200':
+          description: Menu entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Menu' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createMenu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MenuEdit' }
+      responses:
+        '204': { description: Menu created }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/admin/menus/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    put:
+      operationId: updateMenu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MenuEdit' }
+      responses:
+        '204': { description: Menu updated }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deleteMenu
+      responses:
+        '204': { description: Empty folder or menu deleted }
+        default: { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: LAN_SESSION }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  responses:
+    Problem:
+      description: Invalid input (400), unauthenticated (401), forbidden or invalid CSRF token (403), missing (404), conflict (409), or server error
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      properties:
+        status: { type: integer }
+        detail: { type: string }
+    Csrf:
+      type: object
+      required: [headerName, token]
+      properties:
+        headerName: { type: string }
+        token: { type: string }
+    Account:
+      type: object
+      required: [id, username, displayName, administrator, menus]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        displayName: { type: string }
+        administrator: { type: boolean }
+        menus:
+          type: array
+          items: { $ref: '#/components/schemas/Menu' }
+    User:
+      type: object
+      required: [id, username, displayName, enabled, protectedAccount, roleIds]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        displayName: { type: string }
+        enabled: { type: boolean }
+        protectedAccount: { type: boolean }
+        roleIds: { $ref: '#/components/schemas/Ids' }
+    UserPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/User' }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    UserEdit:
+      type: object
+      required: [displayName, enabled, roleIds]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 80 }
+        enabled: { type: boolean }
+        password: { type: string, minLength: 12, maxLength: 72 }
+        roleIds:
+          allOf: [{ $ref: '#/components/schemas/Ids' }]
+          minItems: 1
+          maxItems: 100
+    NewUser:
+      allOf:
+        - { $ref: '#/components/schemas/UserEdit' }
+        - type: object
+          required: [username, password]
+          properties:
+            username: { type: string, pattern: '^[a-z0-9][a-z0-9._-]{2,31}$' }
+            password: { type: string, minLength: 12, maxLength: 72 }
+    Role:
+      allOf:
+        - { $ref: '#/components/schemas/RoleEdit' }
+        - type: object
+          required: [id, code, builtIn]
+          properties:
+            id: { type: integer }
+            code: { type: string }
+            builtIn: { type: boolean }
+    RoleEdit:
+      type: object
+      required: [name, menuIds]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        menuIds:
+          allOf: [{ $ref: '#/components/schemas/Ids' }]
+          maxItems: 200
+    NewRole:
+      allOf:
+        - { $ref: '#/components/schemas/RoleEdit' }
+        - type: object
+          required: [code]
+          properties:
+            code: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,31}$' }
+    PageKey:
+      type: [string, 'null']
+      enum: [dashboard, account, users, roles, menus, null]
+    MenuEdit:
+      type: object
+      required: [parentId, label, pageKey, sortOrder, enabled]
+      properties:
+        parentId: { type: [integer, 'null'], minimum: 1 }
+        label: { type: string, minLength: 1, maxLength: 80 }
+        pageKey: { $ref: '#/components/schemas/PageKey' }
+        sortOrder: { type: integer, minimum: 0, maximum: 9999 }
+        enabled: { type: boolean }
+    Menu:
+      allOf:
+        - { $ref: '#/components/schemas/MenuEdit' }
+        - type: object
+          required: [id, systemEntry]
+          properties:
+            id: { type: integer }
+            systemEntry: { type: boolean }
+    Ids:
+      type: array
+      uniqueItems: true
+      items: { type: integer, minimum: 1 }

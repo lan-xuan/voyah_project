@@ -11,10 +11,18 @@ __pycache__/
 target/
 *.class
 
+# Vue and local admin database
+node_modules/
+dist/
+/web/src/api/schema.d.ts
+/data/
+/java/data/
+
 # Local configuration
 .env
 .env.*
 !.env.example
+/config/application-admin.yml
 
 # Local IDE settings
 .idea/

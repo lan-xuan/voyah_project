@@ -1,5 +1,5 @@
 def main() -> None:
-    print("Hello from Voyah Python")
+    print("Hello from LAN Python")
 
 
 if __name__ == "__main__":
